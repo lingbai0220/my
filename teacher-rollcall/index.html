@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能课堂点名系统 · 旗舰版</title>
+    <!-- 引入 SheetJS 解析 Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #0071e3;
+            --bg-dark: #0a0a0c;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif; margin: 0; padding: 0; }
+
+        /* 动态极光背景 */
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 113, 227, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(175, 82, 222, 0.15), transparent 25%);
+            background-size: 100% 100%;
+            animation: bgPulse 10s infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        /* 毛玻璃容器 */
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+            display: flex; flex-direction: column; align-items: center;
+            position: relative;
+        }
+
+        /* 顶部控制栏 */
+        .header-bar { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        .title { font-size: 24px; font-weight: 700; letter-spacing: 1px; background: linear-gradient(90deg, #fff, #a1a1a6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* 拟态开关 */
+        .toggle-wrapper { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text-muted); }
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.2); transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        input:checked + .slider { background-color: #34c759; }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* 操作按钮 */
+        .btn-group { display: flex; gap: 12px; width: 100%; margin-bottom: 30px; }
+        .input-box { flex: 1; display: flex; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; overflow: hidden; transition: all 0.3s; }
+        .input-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.3); }
+        input[type="text"] { flex: 1; background: transparent; border: none; padding: 14px 20px; color: white; font-size: 16px; outline: none; }
+        input::placeholder { color: rgba(255,255,255,0.3); }
+
+        button, .file-label {
+            padding: 14px 24px; border-radius: 14px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); outline: none;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(0,113,227,0.4); }
+        .btn-primary:hover { background: #0077ed; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,113,227,0.6); }
+        .btn-excel { background: rgba(52, 199, 89, 0.2); color: #34c759; border: 1px solid rgba(52, 199, 89, 0.3); }
+        .btn-excel:hover { background: rgba(52, 199, 89, 0.3); transform: translateY(-2px); }
+        .btn-reset { background: rgba(255, 59, 48, 0.15); color: #ff453a; border: 1px solid rgba(255, 59, 48, 0.3); }
+        .btn-reset:hover { background: rgba(255, 59, 48, 0.25); }
+        .btn-stop { background: #ff3b30 !important; box-shadow: 0 4px 15px rgba(255,59,48,0.4) !important; transform: scale(0.98); }
+
+        input[type="file"] { display: none; }
+
+        /* 核心大屏字 */
+        #display-stage { height: 220px; display: flex; justify-content: center; align-items: center; margin: 20px 0; width: 100%; overflow: hidden; position: relative; }
+        #name-display {
+            font-size: clamp(5rem, 15vw, 10rem);
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: white;
+            text-shadow: 0 0 40px rgba(0, 113, 227, 0.5);
+            transition: all 0.1s ease;
+            white-space: nowrap;
+        }
+
+        /* 滚动时的残影特效 */
+        .rolling { filter: blur(4px); opacity: 0.8; }
+        /* 定格时的爆闪特效 */
+        .pop-in { animation: slamIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; color: #0071e3; text-shadow: 0 0 80px rgba(0,113,227,0.8); }
+        
+        @keyframes slamIn {
+            0% { transform: scale(1.5); opacity: 0; filter: blur(10px); }
+            50% { transform: scale(0.95); opacity: 1; filter: blur(0); }
+            100% { transform: scale(1); }
+        }
+
+        .status { color: var(--text-muted); font-size: 15px; margin-top: 10px; font-weight: 500; letter-spacing: 1px; }
+
+        /* 底部名单列表 */
+        .list-container { width: 100%; max-height: 150px; overflow-y: auto; margin-top: 30px; background: rgba(0,0,0,0.2); border-radius: 16px; padding: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .list-container::-webkit-scrollbar { width: 6px; }
+        .list-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+        .student-tag { display: inline-block; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; margin: 4px; font-size: 14px; transition: all 0.3s; }
+        .student-tag.picked { opacity: 0.4; text-decoration: line-through; background: transparent; border: 1px dashed rgba(255,255,255,0.2); }
+        
+        /* 隐藏的提示文字 */
+        .empty-tip { text-align: center; color: var(--text-muted); font-size: 14px; width: 100%; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 顶部栏 -->
+        <div class="header-bar">
+            <div class="title">智能课堂 · 点名系统</div>
+            <div class="toggle-wrapper">
+                <span>允许重复点名</span>
+                <label class="switch">
+                    <input type="checkbox" id="allow-repeat" onchange="saveSettings()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 操作区 -->
+        <div class="btn-group">
+            <div class="input-box">
+                <input type="text" id="new-student" placeholder="输入学生姓名按回车..." onkeydown="handleEnter(event)">
+            </div>
+            <label class="file-label btn-excel" for="excel-upload">📁 导入 Excel</label>
+            <input type="file" id="excel-upload" accept=".xlsx, .xls, .csv" onchange="handleExcel(event)">
+        </div>
+
+        <!-- 大屏展示区 -->
+        <div id="display-stage">
+            <div id="name-display">准备就绪</div>
+        </div>
+        <div class="status" id="status-text">空格键 控制开始 / 停止</div>
+
+        <!-- 控制按钮 -->
+        <div class="btn-group" style="margin-top: 30px;">
+            <button id="main-btn" class="btn-primary" style="flex: 2; font-size: 20px; padding: 18px;" onclick="toggleRoll()">开始点名 (空格)</button>
+            <button class="btn-reset" style="flex: 1;" onclick="resetClass()">重置状态</button>
+        </div>
+
+        <!-- 底部名单 -->
+        <div class="list-container" id="list-container">
+            <span class="empty-tip">暂无学生，请手动添加或导入 Excel</span>
+        </div>
+    </div>
+
+    <script>
+        // 数据初始化
+        let students = JSON.parse(localStorage.getItem('students_v3')) || [];
+        let picked = JSON.parse(localStorage.getItem('picked_v3')) || [];
+        let allowRepeat = JSON.parse(localStorage.getItem('allowRepeat_v3')) || false;
+        let isRolling = false;
+        let rollTimer = null;
+
+        // 初始化 UI
+        document.getElementById('allow-repeat').checked = allowRepeat;
+
+        function saveData() {
+            localStorage.setItem('students_v3', JSON.stringify(students));
+            localStorage.setItem('picked_v3', JSON.stringify(picked));
+        }
+
+        function saveSettings() {
+            allowRepeat = document.getElementById('allow-repeat').checked;
+            localStorage.setItem('allowRepeat_v3', JSON.stringify(allowRepeat));
+            renderList(); // 切换开关时刷新列表样式
+        }
+
+        // 渲染名单
+        function renderList() {
+            const container = document.getElementById('list-container');
+            container.innerHTML = '';
+            
+            if (students.length === 0) {
+                container.innerHTML = '<span class="empty-tip">暂无学生，请手动添加或导入 Excel</span>';
+                return;
+            }
+
+            students.forEach(s => {
+                const span = document.createElement('span');
+                // 如果是不允许重复，且已经被点过，就加上划线样式
+                const isPicked = !allowRepeat && picked.includes(s.name);
+                span.className = `student-tag ${isPicked ? 'picked' : ''}`;
+                span.innerText = s.name;
+                container.appendChild(span);
+            });
+        }
+
+        // 手动添加
+        function handleEnter(e) {
+            if (e.key === 'Enter') {
+                const input = document.getElementById('new-student');
+                const name = input.value.trim();
+                if (!name) return;
+                if (students.find(s => s.name === name)) return alert('该学生已存在');
+                
+                students.push({ name });
+                input.value = '';
+                saveData();
+                renderList();
+            }
+        }
+
+        // Excel 解析
+        function handleExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+                
+                let added = 0;
+                jsonData.forEach(row => {
+                    if (row[0]) {
+                        const name = String(row[0]).trim();
+                        if (name && !['姓名', '名字', '学生姓名'].includes(name) && !students.find(s => s.name === name)) {
+                            students.push({ name });
+                            added++;
+                        }
+                    }
+                });
+                saveData();
+                renderList();
+                if(added > 0) alert(`成功导入 ${added} 名新学生！`);
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 核心点名逻辑
+        function toggleRoll() {
+            const display = document.getElementById('name-display');
+            const btn = document.getElementById('main-btn');
+            const status = document.getElementById('status-text');
+
+            if (students.length === 0) return alert('请先导入或添加学生名单！');
+
+            // 决定抽取池
+            let pool = students;
+            if (!allowRepeat) {
+                pool = students.filter(s => !picked.includes(s.name));
+                if (pool.length === 0) return alert('全班都点过啦！请重置，或打开“允许重复点名”开关。');
+            }
+
+            if (!isRolling) {
+                // 开始滚动
+                isRolling = true;
+                btn.innerText = '停 止';
+                btn.classList.add('btn-stop');
+                status.innerText = '正在高速抽取中...';
+                display.classList.remove('pop-in');
+                display.classList.add('rolling'); // 加上模糊残影
+                
+                rollTimer = setInterval(() => {
+                    const rand = Math.floor(Math.random() * pool.length);
+                    display.innerText = pool[rand].name;
+                }, 50);
+            } else {
+                // 停止滚动
+                isRolling = false;
+                clearInterval(rollTimer);
+                btn.innerText = '开始点名 (空格)';
+                btn.classList.remove('btn-stop');
+                display.classList.remove('rolling');
+                
+                // 最终抽取
+                const winner = pool[Math.floor(Math.random() * pool.length)];
+                display.innerText = winner.name;
+                
+                // 触发高级动画
+                void display.offsetWidth; // 强制重绘
+                display.classList.add('pop-in'); 
+                status.innerText = `🎉 恭喜：${winner.name} 被抽中！`;
+                
+                // 记录状态
+                if (!picked.includes(winner.name)) {
+                    picked.push(winner.name);
+                    saveData();
+                    renderList();
+                }
+            }
+        }
+
+        // 重置
+        function resetClass() {
+            if (!confirm('确定要清空所有点名记录吗？')) return;
+            picked = [];
+            saveData();
+            renderList();
+            if (isRolling) toggleRoll();
+            
+            const display = document.getElementById('name-display');
+            display.innerText = '准备就绪';
+            display.classList.remove('pop-in');
+            document.getElementById('status-text').innerText = '记录已清空，重新开始';
+        }
+
+        // 键盘空格监听
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                toggleRoll();
+            }
+        });
+
+        // 初始化
+        renderList();
+    </script>
+</body>
+</html>
