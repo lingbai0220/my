@@ -1,547 +1,1363 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HONG KONG // 战术旅游终端</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;700;900&display=swap');
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>智慧课堂</title>
+<style>
+  /* ========== 设计系统 ========== */
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --primary-light: #818cf8;
+    --primary-soft: #eef2ff;
+    --accent: #8b5cf6;
+    --success: #10b981;
+    --success-soft: #ecfdf5;
+    --warning: #f59e0b;
+    --warning-soft: #fffbeb;
+    --danger: #ef4444;
+    --danger-soft: #fef2f2;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-soft: #64748b;
+    --border: #e2e8f0;
+    --border-soft: #f1f5f9;
+    --radius-lg: 22px;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.04);
+    --shadow: 0 4px 16px rgba(15,23,42,.06);
+    --shadow-primary: 0 8px 20px rgba(99,102,241,.28);
+    --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+    min-height: 100vh;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(99,102,241,.14), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(139,92,246,.12), transparent 55%),
+      radial-gradient(700px 400px at 50% 110%, rgba(16,185,129,.08), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
 
-        :root {
-            --bg: #050507;
-            --surface: #101014;
-            --surface-light: #1a1a22;
-            --text-main: #ffffff;
-            --text-muted: #888899;
-            
-            /* 丰富色彩库 */
-            --accent-yellow: #ffd200;
-            --accent-cyan: #00f0ff;
-            --accent-pink: #ff003c;
-            --accent-green: #39ff14;
-            
-            --border: #2a2a35;
-        }
+  /* ========== 顶栏 ========== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+    background: rgba(255,255,255,.72);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-bottom: 1px solid rgba(226,232,240,.7);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(99,102,241,.32);
+  }
+  header h1 {
+    font-size: 18px;
+    margin: 0;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+  .sub {
+    margin: 2px 0 0;
+    font-size: 10px;
+    color: var(--text-soft);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: #f1f5f9;
+    border-radius: 12px;
+  }
+  nav button {
+    padding: 8px 20px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-soft);
+    transition: all .2s;
+    font-family: inherit;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: var(--shadow-sm);
+  }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            background-color: var(--bg); color: var(--text-main);
-            font-family: 'Noto Sans SC', sans-serif; overflow-x: hidden;
-            background-image: 
-                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), 
-                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
-            perspective: 1000px; 
-        }
+  /* ========== 主区域 ========== */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+  section[id$="View"] { animation: rise .35s cubic-bezier(.22,.61,.36,1); }
 
-        /* 动态背景层 */
-        .bg-grid {
-            position: fixed; top: -10%; left: -10%; width: 120vw; height: 120vh; z-index: -1;
-            background-image: 
-                radial-gradient(circle at 20% 30%, rgba(255, 210, 0, 0.05), transparent 30%),
-                radial-gradient(circle at 80% 70%, rgba(0, 240, 255, 0.05), transparent 30%),
-                radial-gradient(circle at 50% 50%, rgba(255, 0, 60, 0.05), transparent 40%);
-            transition: transform 0.1s ease-out;
-        }
+  /* ========== 统计 ========== */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    animation: rise .45s cubic-bezier(.22,.61,.36,1) backwards;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .stat:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+  .stat:nth-child(1) { animation-delay: 0s; }
+  .stat:nth-child(2) { animation-delay: .06s; }
+  .stat:nth-child(3) { animation-delay: .12s; }
+  .stat-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .stat-1 .stat-icon { background: var(--primary-soft); }
+  .stat-2 .stat-icon { background: var(--success-soft); }
+  .stat-3 .stat-icon { background: var(--warning-soft); }
+  .stat .num {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+  }
+  .stat .label { font-size: 12px; color: var(--text-soft); margin-top: 3px; }
 
-        .mono { font-family: 'JetBrains Mono', monospace; }
-        .c-yellow { color: var(--accent-yellow); text-shadow: 0 0 10px rgba(255,210,0,0.5); }
-        .c-cyan { color: var(--accent-cyan); text-shadow: 0 0 10px rgba(0,240,255,0.5); }
-        .c-pink { color: var(--accent-pink); text-shadow: 0 0 10px rgba(255,0,60,0.5); }
-        .c-green { color: var(--accent-green); text-shadow: 0 0 10px rgba(57,255,20,0.5); }
+  /* ========== 网格与卡片 ========== */
+  .grid { display: grid; gap: 18px; }
+  @media (min-width: 860px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    animation: rise .45s cubic-bezier(.22,.61,.36,1) backwards;
+    transition: box-shadow .25s, border-color .25s;
+  }
+  .card:hover { box-shadow: var(--shadow); border-color: #dbe3ee; }
+  .card h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 16px;
+    letter-spacing: -.01em;
+  }
+  .h2-icon {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
 
-        /* 扫描线 */
-        .scanlines { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
-            background-size: 100% 4px; animation: scan 8s linear infinite; opacity: 0.4; }
-        @keyframes scan { 0% { background-position: 0 0; } 100% { background-position: 0 100vh; } }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
 
-        /* 导航 */
-        nav {
-            position: fixed; top: 0; width: 100%; height: 65px; background: rgba(5, 5, 7, 0.85); backdrop-filter: blur(15px);
-            display: flex; justify-content: space-between; align-items: center; padding: 0 5%; border-bottom: 1px solid var(--border); z-index: 1000;
-        }
-        .logo { font-size: 22px; font-weight: 900; letter-spacing: 3px; display: flex; align-items: center; gap: 10px; }
-        .logo::before { content: ''; width: 10px; height: 10px; background: var(--accent-pink); box-shadow: 0 0 10px var(--accent-pink); clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+  /* ========== 表单 ========== */
+  .row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .row > input:not([type=checkbox]):not([type=file]) { flex: 1; min-width: 120px; }
+  input:not([type=checkbox]):not([type=file]),
+  textarea,
+  select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input:not([type=checkbox]):focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 4px rgba(99,102,241,.12);
+  }
+  textarea { resize: vertical; margin-top: 10px; }
+  input[type=checkbox] { width: auto; accent-color: var(--primary); }
+  select { cursor: pointer; }
 
-        .nav-links { display: flex; gap: 30px; align-items: center; }
-        .nav-item { color: var(--text-muted); cursor: pointer; font-size: 15px; font-weight: 700; text-transform: uppercase; transition: 0.3s; position: relative; padding: 10px 0; }
-        .nav-item:hover, .nav-item.active { color: var(--text-main); text-shadow: 0 0 15px rgba(255,255,255,0.8); }
-        .nav-item.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--accent-yellow); box-shadow: 0 0 15px var(--accent-yellow); }
+  /* ========== 按钮 ========== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    height: 42px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .2s, filter .2s;
+    box-shadow: 0 4px 12px rgba(99,102,241,.25);
+    white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.06); box-shadow: var(--shadow-primary); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+  }
+  .btn.ghost {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn.ghost:hover { background: #f8fafc; border-color: #cbd5e1; filter: none; box-shadow: var(--shadow); }
+  .btn.danger {
+    background: linear-gradient(135deg, #f87171, #ef4444);
+    box-shadow: 0 4px 12px rgba(239,68,68,.25);
+  }
+  .btn.danger:hover { box-shadow: 0 8px 20px rgba(239,68,68,.32); }
 
-        /* 语言切换按钮 */
-        .lang-btn { background: transparent; border: 1px solid var(--accent-green); color: var(--accent-green); padding: 8px 16px; border-radius: 4px; font-family: 'JetBrains Mono'; cursor: pointer; transition: 0.3s; box-shadow: inset 0 0 10px rgba(57,255,20,0.1); font-weight: bold; }
-        .lang-btn:hover { background: var(--accent-green); color: #000; box-shadow: 0 0 15px rgba(57,255,20,0.5); }
+  /* ========== 口令牌 ========== */
+  .code-display {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: 12px;
+    text-align: center;
+    padding: 20px 8px 20px 20px;
+    border-radius: var(--radius);
+    margin: 14px 0 12px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 10px 24px rgba(99,102,241,.28);
+    text-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
 
-        /* 页面切换 */
-        .page { display: none; padding: 120px 5% 50px; min-height: 100vh; }
-        .page.active { display: block; animation: sliceIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-        @keyframes sliceIn { 
-            0% { opacity: 0; transform: translateY(30px) scale(0.98); filter: blur(5px); } 
-            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } 
-        }
+  .progress {
+    height: 8px;
+    background: #eef2f7;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 999px;
+    transition: width .35s linear, background .3s;
+  }
 
-        .section-title { font-size: 2.5rem; font-weight: 900; margin-bottom: 40px; text-transform: uppercase; display: flex; align-items: center; gap: 20px; }
-        .section-title::before { content: '///'; color: var(--accent-cyan); font-family: 'JetBrains Mono'; font-size: 2rem; letter-spacing: -2px; }
-        .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+  /* ========== 点名结果 ========== */
+  .pick-result {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    text-align: center;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: var(--radius);
+    margin-top: 14px;
+    background: linear-gradient(135deg, #f8fafc, #eef2ff);
+    color: var(--primary-dark);
+    word-break: break-all;
+    border: 1px dashed #c7d2fe;
+    transition: all .3s;
+  }
 
-        /* 首页 */
-        .hero { height: 75vh; display: flex; flex-direction: column; justify-content: center; position: relative; }
-        .hero-tag { color: var(--accent-pink); border-left: 3px solid var(--accent-pink); padding-left: 15px; margin-bottom: 20px; font-size: 14px; letter-spacing: 2px; }
-        .hero-title { font-size: clamp(4rem, 12vw, 9rem); font-weight: 900; line-height: 1; letter-spacing: -3px; text-transform: uppercase; margin-bottom: 20px; }
-        
-        /* 故障风 */
-        .glitch { position: relative; display: inline-block; }
-        .glitch::before, .glitch::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); }
-        .glitch::before { left: 3px; text-shadow: -3px 0 var(--accent-pink); clip: rect(24px, 550px, 90px, 0); animation: glitch-anim 2s infinite linear alternate-reverse; }
-        .glitch::after { left: -3px; text-shadow: 3px 0 var(--accent-cyan); clip: rect(85px, 550px, 140px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse; }
-        @keyframes glitch-anim { 0% { clip: rect(10px, 9999px, 50px, 0); } 100% { clip: rect(80px, 9999px, 100px, 0); } }
+  /* ========== 表格 ========== */
+  .table-wrap {
+    overflow: auto;
+    margin-top: 12px;
+    max-height: 380px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-soft);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td {
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-soft);
+    white-space: nowrap;
+  }
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--text-soft);
+    position: sticky;
+    top: 0;
+    background: #f8fafc;
+    z-index: 1;
+  }
+  tbody tr { transition: background .15s; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr:last-child td { border-bottom: none; }
+  .thumb {
+    width: 52px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+    box-shadow: var(--shadow-sm);
+  }
 
-        /* 打字机终端 */
-        .terminal-text { font-family: 'JetBrains Mono'; color: var(--accent-green); line-height: 1.8; margin-top: 20px; max-width: 700px; font-size: 15px;}
-        .terminal-text p { overflow: hidden; white-space: nowrap; border-right: 2px solid var(--accent-green); animation: typing 2s steps(40, end), blink-caret .75s step-end infinite; }
-        .terminal-text p:nth-child(2) { animation-delay: 2s; }
-        .terminal-text p:nth-child(3) { animation-delay: 4s; }
-        @keyframes typing { from { width: 0 } to { width: 100% } }
-        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--accent-green) } }
+  /* ========== 状态按钮 ========== */
+  .status-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .status-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-soft);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .status-btn:hover { border-color: var(--primary-light); color: var(--primary-dark); }
+  .status-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
 
-        /* 区域探索 */
-        .district-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
-        .district-card {
-            background: linear-gradient(145deg, var(--surface), #0a0a0f); border: 1px solid var(--border); position: relative; cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; display: flex; flex-direction: column;
-        }
-        /* 全息扫描边框光效 */
-        .district-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(transparent, var(--accent-cyan), transparent 30%); animation: rotate 4s linear infinite; opacity: 0; transition: opacity 0.3s; z-index: 0; }
-        .district-card:hover::before { opacity: 1; }
-        @keyframes rotate { 100% { transform: rotate(360deg); } }
-        
-        .district-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0, 240, 255, 0.15); border-color: transparent; }
-        .district-card-inner { background: var(--surface); position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; margin: 1px; } 
-        
-        .district-img-box { width: 100%; height: 220px; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
-        .district-img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(120%) brightness(0.6); transition: all 0.5s ease; }
-        .district-card:hover .district-img { filter: grayscale(0%) contrast(110%) brightness(1); transform: scale(1.1); }
-        .district-info { padding: 25px; flex: 1; display: flex; flex-direction: column; background: rgba(10,10,15,0.8); }
-        
-        .d-region { font-size: 12px; color: var(--accent-pink); font-family: 'JetBrains Mono'; margin-bottom: 10px; font-weight: bold; }
-        .d-name { font-size: 22px; font-weight: 900; margin-bottom: 15px; letter-spacing: 1px; line-height: 1.3; }
-        .d-desc { color: #a0a0b0; font-size: 14px; line-height: 1.6; margin-bottom: 20px; flex: 1; }
-        .d-tags { display: flex; gap: 10px; flex-wrap: wrap; }
-        .tag { background: rgba(0, 240, 255, 0.1); padding: 5px 12px; border-radius: 2px; font-size: 12px; border: 1px solid rgba(0,240,255,0.3); color: var(--accent-cyan); }
-        .tag.pink { background: rgba(255,0,60,0.1); border-color: rgba(255,0,60,0.3); color: var(--accent-pink); }
+  /* ========== 名单标签 ========== */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px 6px 12px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background .15s;
+  }
+  .chip:hover { background: #e0e7ff; }
+  .chip button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 50%;
+    transition: background .15s;
+  }
+  .chip button:hover { background: rgba(99,102,241,.15); }
 
-        /* 战术路线 */
-        .route-container { display: flex; flex-direction: column; gap: 25px; }
-        .route-item { display: flex; background: var(--surface); border: 1px solid var(--border); transition: 0.4s; position: relative; overflow: hidden; }
-        .route-item:hover { border-color: var(--accent-green); transform: translateX(15px); box-shadow: -10px 0 20px rgba(57,255,20,0.1); }
-        .route-left { width: 140px; background: var(--surface-light); display: flex; flex-direction: column; justify-content: center; align-items: center; border-right: 1px solid var(--border); padding: 20px; flex-shrink: 0;}
-        .route-code { font-size: 32px; font-family: 'JetBrains Mono'; font-weight: 900; color: var(--accent-green); text-shadow: 0 0 10px rgba(57,255,20,0.3); }
-        .route-right { flex: 1; padding: 30px; }
-        .route-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; color: #fff; }
-        .route-detail { color: var(--text-muted); font-size: 15px; line-height: 1.8; }
-        .route-stops { margin-top: 20px; display: flex; gap: 20px; font-family: 'JetBrains Mono'; font-size: 14px; color: var(--accent-yellow); flex-wrap: wrap;}
-        .route-stops span::before { content: '>> '; color: var(--text-muted); }
+  /* ========== 文本 ========== */
+  .muted { color: var(--text-soft); font-size: 13px; line-height: 1.6; }
+  .msg {
+    font-size: 13px;
+    margin-top: 10px;
+    min-height: 18px;
+    line-height: 1.5;
+  }
+  .msg.ok { color: var(--success); }
+  .msg.err { color: var(--danger); }
+  .msg.warn { color: var(--warning); }
+  .empty {
+    color: var(--text-soft);
+    font-size: 13px;
+    text-align: center;
+    padding: 24px 0;
+  }
 
-        /* 后勤补给 */
-        .supply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
-        .supply-panel { background: var(--surface); border: 1px solid var(--border); padding: 35px; position: relative; border-top: 3px solid var(--accent-yellow); transition: 0.3s; }
-        .supply-panel:hover { box-shadow: 0 10px 30px rgba(255,210,0,0.05); }
-        .panel-header { font-size: 20px; font-weight: 900; margin-bottom: 25px; display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border); padding-bottom: 15px; font-family: 'JetBrains Mono'; }
-        .supply-list { list-style: none; }
-        .supply-list li { padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
-        .supply-list li:hover { padding-left: 15px; background: rgba(255,255,255,0.02); }
-        
-        .supply-left { display: flex; align-items: center; gap: 20px; }
-        .thumb-img { width: 60px; height: 60px; object-fit: cover; border: 1px solid var(--border); filter: grayscale(100%) contrast(150%); transition: 0.4s; }
-        .supply-list li:hover .thumb-img { filter: grayscale(0%); border-color: var(--accent-yellow); box-shadow: 0 0 15px rgba(255,210,0,0.2); transform: scale(1.1) rotate(2deg); }
-        
-        .supply-name { font-size: 18px; font-weight: 700; }
-        .supply-desc { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
-        .supply-price { font-family: 'JetBrains Mono'; color: var(--accent-pink); font-weight: 700; font-size: 18px; flex-shrink: 0;}
+  /* ========== 媒体 ========== */
+  video, .photo-preview {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: #0f172a;
+    display: block;
+    box-shadow: var(--shadow-sm);
+  }
 
-        /* 图像浏览 Lightbox */
-        .lightbox { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); display: flex; justify-content: center; align-items: center; z-index: 10000; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
-        .lightbox.active { opacity: 1; pointer-events: all; }
-        .lightbox img { max-width: 90%; max-height: 85%; border: 2px solid var(--accent-cyan); box-shadow: 0 0 60px rgba(0, 240, 255, 0.3); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .lightbox.active img { transform: scale(1); }
-        .close-btn { position: absolute; top: 30px; right: 40px; color: var(--text-main); font-size: 30px; font-family: 'JetBrains Mono'; cursor: pointer; background: none; border: none; transition: 0.3s; }
-        .close-btn:hover { color: var(--accent-pink); transform: rotate(90deg); }
-        
-        .img-fallback { background: repeating-linear-gradient(45deg, #1c1c22, #1c1c22 10px, #121215 10px, #121215 20px); display: flex; justify-content: center; align-items: center; font-family: 'JetBrains Mono'; color: var(--border); font-size: 12px; }
-    </style>
+  /* ========== Toast ========== */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(15, 23, 42, .92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .28s cubic-bezier(.22,.61,.36,1);
+    z-index: 100;
+    max-width: 86vw;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(15,23,42,.24);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.ok { background: rgba(16,185,129,.95); }
+  .toast.err { background: rgba(239,68,68,.95); }
+  .toast.warn { background: rgba(245,158,11,.95); }
+
+  /* ========== 动画 ========== */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ========== 响应式 ========== */
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: 1fr; }
+    .code-display { font-size: 34px; letter-spacing: 8px; padding: 16px 4px 16px 12px; }
+    header { padding: 10px 16px; }
+    .sub { display: none; }
+    main { padding: 16px 12px 64px; }
+    .card { padding: 18px; }
+    .pick-result { font-size: 24px; min-height: 68px; }
+  }
+</style>
 </head>
 <body>
 
-    <div class="bg-grid" id="bgGrid"></div>
-    <div class="scanlines"></div>
+<header>
+  <div class="brand">
+    <div class="logo">🎓</div>
+    <div>
+      <h1>智慧课堂</h1>
+      <p class="sub">Smart Classroom</p>
+    </div>
+  </div>
+  <nav>
+    <button data-view="teacher" class="active">老师端</button>
+    <button data-view="student">学生端</button>
+  </nav>
+</header>
 
-    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-        <button class="close-btn" onclick="closeLightbox()">[ X ]</button>
-        <img src="" id="lightbox-img" onclick="event.stopPropagation()">
+<main>
+  <!-- ==================== 老师端 ==================== -->
+  <section id="teacherView">
+    <div class="stats">
+      <div class="stat stat-1">
+        <div class="stat-icon">👥</div>
+        <div>
+          <div class="num" id="statStudents">0</div>
+          <div class="label">学生总数</div>
+        </div>
+      </div>
+      <div class="stat stat-2">
+        <div class="stat-icon">✅</div>
+        <div>
+          <div class="num" id="statToday">0</div>
+          <div class="label">今日签到</div>
+        </div>
+      </div>
+      <div class="stat stat-3">
+        <div class="stat-icon">📊</div>
+        <div>
+          <div class="num" id="statSession">未开始</div>
+          <div class="label">当前签到</div>
+        </div>
+      </div>
     </div>
 
-    <!-- 导航栏 (新增语言按钮) -->
-    <nav>
-        <div class="logo mono">H.K // TERMINAL</div>
-        <div class="nav-links">
-            <div class="nav-item active mono" onclick="switchPage('home')" data-i18n="nav1">01. 初始协议</div>
-            <div class="nav-item mono" onclick="switchPage('districts')" data-i18n="nav2">02. 区域探索</div>
-            <div class="nav-item mono" onclick="switchPage('routes')" data-i18n="nav3">03. 战术路线</div>
-            <div class="nav-item mono" onclick="switchPage('supply')" data-i18n="nav4">04. 后勤补给</div>
-            <button class="lang-btn mono" onclick="toggleLanguage()" id="langBtn">LANG: ZH-CN</button>
-        </div>
-    </nav>
+    <div class="grid two">
 
-    <!-- 首页 -->
-    <div id="home" class="page active">
-        <div class="hero">
-            <div class="hero-tag mono">// CONNECTION ESTABLISHED. WELCOME OPERATOR.</div>
-            <h1 class="hero-title glitch" data-text="HONG KONG">HONG KONG</h1>
-            <h1 class="hero-title" style="color: transparent; -webkit-text-stroke: 1px var(--text-main);" data-i18n="title_sub">东方之珠协议</h1>
-            
-            <div class="terminal-text">
-                <p data-i18n="term1">> 正在接入维多利亚港数据节点...</p>
-                <p data-i18n="term2">> 环境参数：高密度城市、极度繁华、赛博朋克发源地。</p>
-                <p data-i18n="term3">> 作战目标：完成一次完美的吃、喝、住、行、购深度体验。</p>
-            </div>
+      <!-- 名单 -->
+      <div class="card">
+        <h2><span class="h2-icon">👥</span>学生名单 <span id="studentCount" class="badge">0</span></h2>
+        <div class="row">
+          <input id="studentName" placeholder="输入学生姓名，回车快速添加" />
+          <button id="addStudentBtn" class="btn">添加</button>
         </div>
+        <textarea id="importText" rows="3" placeholder="批量导入：每行一个姓名，或用逗号 / 顿号分隔"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button id="importBtn" class="btn ghost">批量导入</button>
+          <button id="exportStudentsBtn" class="btn ghost">导出名单</button>
+          <button id="clearStudentsBtn" class="btn danger">清空名单</button>
+        </div>
+        <div id="studentChips" class="chips"></div>
+      </div>
+
+      <!-- 口令签到 -->
+      <div class="card">
+        <h2><span class="h2-icon">🔑</span>口令签到</h2>
+        <div class="row">
+          <button id="publishBtn" class="btn">发布签到（60 秒）</button>
+          <button id="endSessionBtn" class="btn ghost" disabled>提前结束</button>
+        </div>
+        <div id="codeDisplay" class="code-display">------</div>
+        <div class="progress"><div class="progress-bar" id="teacherProgress"></div></div>
+        <div id="sessionStatus" class="msg"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="copyCodeBtn" class="btn ghost" disabled>复制口令</button>
+          <span id="sessionStats" class="muted"></span>
+        </div>
+      </div>
+
+      <!-- 随机点名 -->
+      <div class="card">
+        <h2><span class="h2-icon">🎲</span>随机点名</h2>
+        <div class="row">
+          <button id="pickBtn" class="btn">开始随机点名</button>
+          <label class="muted" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+            <input type="checkbox" id="fairMode" checked /> 公平模式（不重复）
+          </label>
+        </div>
+        <div id="pickResult" class="pick-result">点击按钮开始</div>
+        <div id="pickHint" class="muted" style="text-align:center;margin-top:10px"></div>
+      </div>
+
+      <!-- 签到记录 -->
+      <div class="card">
+        <h2><span class="h2-icon">📋</span>签到记录 <span id="recordCount" class="badge">0</span></h2>
+        <div class="row">
+          <select id="recordFilterType" style="max-width:130px">
+            <option value="all">全部类型</option>
+            <option value="口令">口令签到</option>
+            <option value="拍照">拍照签到</option>
+          </select>
+          <input id="recordSearch" placeholder="搜索姓名" />
+          <button id="exportRecordsBtn" class="btn ghost">导出 CSV</button>
+          <button id="clearRecordsBtn" class="btn danger">清空</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>姓名</th><th>类型</th><th>时间</th><th>口令</th><th>照片</th></tr></thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 点名记录 -->
+      <div class="card">
+        <h2><span class="h2-icon">📊</span>点名记录 <span id="rollcallCount" class="badge">0</span></h2>
+        <div class="row">
+          <button id="exportRollcallsBtn" class="btn ghost">导出 CSV</button>
+          <button id="clearRollcallsBtn" class="btn danger">清空</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>姓名</th><th>时间</th><th>状态</th></tr></thead>
+            <tbody id="rollcallsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 数据备份 -->
+      <div class="card">
+        <h2><span class="h2-icon">💾</span>数据备份</h2>
+        <p class="muted" style="margin:0 0 14px">
+          所有数据保存在当前浏览器，清缓存会丢失。建议定期导出备份，换设备时用导入恢复。
+        </p>
+        <div class="row">
+          <button id="exportBackupBtn" class="btn ghost">导出全部数据（JSON）</button>
+          <label class="btn ghost" style="cursor:pointer">
+            导入备份
+            <input type="file" id="importBackupInput" accept=".json" hidden />
+          </label>
+        </div>
+        <div id="backupMsg" class="msg"></div>
+      </div>
+
     </div>
+  </section>
 
-    <!-- 区域探索 (扩充至6个) -->
-    <div id="districts" class="page">
-        <h2 class="section-title mono" data-i18n="sec2_title">/ 区域探索</h2>
-        <div class="district-grid">
-            
-            <div class="district-card">
-                <div class="district-card-inner">
-                    <div class="district-img-box">
-                        <img src="https://images.unsplash.com/photo-1506970845246-18f21d533b20?auto=format&fit=crop&w=800&q=80" class="district-img" onclick="openLightbox('https://images.unsplash.com/photo-1506970845246-18f21d533b20?auto=format&fit=crop&w=1600&q=80')" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='OFFLINE'">
-                    </div>
-                    <div class="district-info">
-                        <div class="d-region">HK ISLAND // 港島</div>
-                        <div class="d-name" data-i18n="d1_name">中西区 (Central)</div>
-                        <div class="d-desc" data-i18n="d1_desc">金融核心与历史交织。中环的摩天大楼与上环的百年老街在这里碰撞。</div>
-                        <div class="d-tags"><span class="tag" data-i18n="d1_tag1">金融中心</span><span class="tag pink" data-i18n="d1_tag2">兰桂坊</span></div>
-                    </div>
-                </div>
-            </div>
+  <!-- ==================== 学生端 ==================== -->
+  <section id="studentView" hidden>
+    <div class="grid two">
 
-            <div class="district-card">
-                <div class="district-card-inner">
-                    <div class="district-img-box">
-                        <img src="https://images.unsplash.com/photo-1517595461598-9226e1237851?auto=format&fit=crop&w=800&q=80" class="district-img" onclick="openLightbox('https://images.unsplash.com/photo-1517595461598-9226e1237851?auto=format&fit=crop&w=1600&q=80')" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='OFFLINE'">
-                    </div>
-                    <div class="district-info">
-                        <div class="d-region">KOWLOON // 九龍</div>
-                        <div class="d-name" data-i18n="d2_name">油尖旺区 (Yau Tsim Mong)</div>
-                        <div class="d-desc" data-i18n="d2_desc">全港人口密度最高的区域。霓虹灯牌、街头小吃、庙街夜市的代名词。</div>
-                        <div class="d-tags"><span class="tag" data-i18n="d2_tag1">赛博霓虹</span><span class="tag pink" data-i18n="d2_tag2">尖沙咀</span></div>
-                    </div>
-                </div>
-            </div>
+      <div class="card">
+        <h2><span class="h2-icon">👤</span>选择身份</h2>
+        <select id="studentSelect"></select>
+        <div id="studentSessionStatus" class="msg" style="margin-top:12px"></div>
+        <div class="progress" style="margin-top:8px"><div class="progress-bar" id="studentProgress"></div></div>
+        <div id="studentCheckinState" class="msg"></div>
+      </div>
 
-            <div class="district-card">
-                <div class="district-card-inner">
-                    <div class="district-img-box">
-                        <img src="https://images.unsplash.com/photo-1545624070-3563e742fdc1?auto=format&fit=crop&w=800&q=80" class="district-img" onclick="openLightbox('https://images.unsplash.com/photo-1545624070-3563e742fdc1?auto=format&fit=crop&w=1600&q=80')" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='OFFLINE'">
-                    </div>
-                    <div class="district-info">
-                        <div class="d-region">ISLANDS // 離島</div>
-                        <div class="d-name" data-i18n="d3_name">大屿山 (Lantau Island)</div>
-                        <div class="d-desc" data-i18n="d3_desc">迪士尼乐园与天坛大佛的所在地，香港最大的岛屿，海景无敌。</div>
-                        <div class="d-tags"><span class="tag" data-i18n="d3_tag1">大佛</span><span class="tag pink" data-i18n="d3_tag2">昂坪360</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="district-card">
-                <div class="district-card-inner">
-                    <div class="district-img-box">
-                        <img src="https://images.unsplash.com/photo-1555626906-fcf10d6851b4?auto=format&fit=crop&w=800&q=80" class="district-img" onclick="openLightbox('https://images.unsplash.com/photo-1555626906-fcf10d6851b4?auto=format&fit=crop&w=1600&q=80')" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='OFFLINE'">
-                    </div>
-                    <div class="district-info">
-                        <div class="d-region">HK ISLAND // 港島</div>
-                        <div class="d-name" data-i18n="d4_name">湾仔区 (Wan Chai)</div>
-                        <div class="d-desc" data-i18n="d4_desc">新旧并存。既有会展中心，也有充满年代感的蓝屋与太原街玩具街。</div>
-                        <div class="d-tags"><span class="tag" data-i18n="d4_tag1">历史建筑</span><span class="tag pink" data-i18n="d4_tag2">铜锣湾</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="district-card">
-                <div class="district-card-inner">
-                    <div class="district-img-box">
-                        <img src="https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=800&q=80" class="district-img" onclick="openLightbox('https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=1600&q=80')" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='OFFLINE'">
-                    </div>
-                    <div class="district-info">
-                        <div class="d-region">NEW TERRITORIES</div>
-                        <div class="d-name" data-i18n="d5_name">沙田区 (Sha Tin)</div>
-                        <div class="d-desc" data-i18n="d5_desc">远离城市喧嚣。拥有著名的沙田马场与新城市广场，感受赛马文化。</div>
-                        <div class="d-tags"><span class="tag" data-i18n="d5_tag1">赛马文化</span><span class="tag pink" data-i18n="d5_tag2">车公庙</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="district-card">
-                <div class="district-card-inner">
-                    <div class="district-img-box">
-                        <img src="https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=800&q=80" class="district-img" onclick="openLightbox('https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1600&q=80')" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='OFFLINE'">
-                    </div>
-                    <div class="district-info">
-                        <div class="d-region">KOWLOON // 九龍</div>
-                        <div class="d-name" data-i18n="d6_name">深水埗区 (Sham Shui Po)</div>
-                        <div class="d-desc" data-i18n="d6_desc">老香港的缩影。平民美食天堂，也是电子零件和布艺的淘宝圣地。</div>
-                        <div class="d-tags"><span class="tag" data-i18n="d6_tag1">市井烟火</span><span class="tag pink" data-i18n="d6_tag2">鸭寮街</span></div>
-                    </div>
-                </div>
-            </div>
-
+      <div class="card">
+        <h2><span class="h2-icon">⌨️</span>口令签到</h2>
+        <div class="row">
+          <input id="checkinCode" placeholder="输入 6 位口令" inputmode="numeric" maxlength="6" />
+          <button id="checkinBtn" class="btn">签到</button>
         </div>
-    </div>
+        <div id="checkinMsg" class="msg"></div>
+      </div>
 
-    <!-- 战术路线 (扩充至5个) -->
-    <div id="routes" class="page">
-        <h2 class="section-title mono" data-i18n="sec3_title">/ 战术路线</h2>
-        <div class="route-container">
-            <div class="route-item">
-                <div class="route-left"><div class="route-code mono">R-01</div></div>
-                <div class="route-right">
-                    <div class="route-title" data-i18n="r1_title">经典港岛复古线 (CityWalk)</div>
-                    <div class="route-detail" data-i18n="r1_desc">体验最纯正的香港风情。从百年交通工具“叮叮车”开始，穿梭在摩天大楼与老街之间。</div>
-                    <div class="route-stops mono"><span data-i18n="r1_s1">中环街市</span><span data-i18n="r1_s2">半山扶梯</span><span data-i18n="r1_s3">大馆</span><span data-i18n="r1_s4">坚尼地城</span></div>
-                </div>
-            </div>
-
-            <div class="route-item">
-                <div class="route-left"><div class="route-code mono">R-02</div></div>
-                <div class="route-right">
-                    <div class="route-title" data-i18n="r2_title">赛博九龙夜视线 (Cyberpunk)</div>
-                    <div class="route-detail" data-i18n="r2_desc">顺着弥敦道一路向北，感受极高密度带来的视觉压迫感与霓虹灯光的迷幻。</div>
-                    <div class="route-stops mono"><span data-i18n="r2_s1">尖沙咀海滨</span><span data-i18n="r2_s2">重庆大厦</span><span data-i18n="r2_s3">庙街夜市</span><span data-i18n="r2_s4">旺角霓虹招牌</span></div>
-                </div>
-            </div>
-
-            <div class="route-item">
-                <div class="route-left"><div class="route-code mono">R-03</div></div>
-                <div class="route-right">
-                    <div class="route-title" data-i18n="r3_title">离岛自然探索线 (Nature)</div>
-                    <div class="route-detail" data-i18n="r3_desc">逃离钢铁森林。乘坐昂坪360水晶缆车，俯瞰港珠澳大桥与天坛大佛。</div>
-                    <div class="route-stops mono"><span data-i18n="r3_s1">东涌站</span><span data-i18n="r3_s2">昂坪市集</span><span data-i18n="r3_s3">大澳渔村</span></div>
-                </div>
-            </div>
-
-            <div class="route-item">
-                <div class="route-left"><div class="route-code mono">R-04</div></div>
-                <div class="route-right">
-                    <div class="route-title" data-i18n="r4_title">味蕾深度寻味线 (Foodie)</div>
-                    <div class="route-detail" data-i18n="r4_desc">从早茶吃到宵夜。深入老街区，品尝最地道的米其林推荐与街头小吃。</div>
-                    <div class="route-stops mono"><span data-i18n="r4_s1">佐敦</span><span data-i18n="r4_s2">深水埗</span><span data-i18n="r4_s3">中环</span></div>
-                </div>
-            </div>
-
-            <div class="route-item">
-                <div class="route-left"><div class="route-code mono">R-05</div></div>
-                <div class="route-right">
-                    <div class="route-title" data-i18n="r5_title">艺术与博物馆巡礼 (Art)</div>
-                    <div class="route-detail" data-i18n="r5_desc">感受香港的文艺一面。参观世界级视觉文化博物馆M+与故宫文化博物馆。</div>
-                    <div class="route-stops mono"><span data-i18n="r5_s1">西九文化区</span><span data-i18n="r5_s2">M+</span><span data-i18n="r5_s3">香港故宫</span></div>
-                </div>
-            </div>
+      <div class="card" style="grid-column: 1 / -1">
+        <h2><span class="h2-icon">📷</span>拍照签到</h2>
+        <div class="row">
+          <button id="openCameraBtn" class="btn">打开摄像头</button>
+          <button id="closeCameraBtn" class="btn ghost">关闭</button>
+          <button id="captureBtn" class="btn ghost">拍照</button>
+          <button id="submitPhotoBtn" class="btn" disabled>提交签到</button>
         </div>
-    </div>
-
-    <!-- 后勤补给 -->
-    <div id="supply" class="page">
-        <h2 class="section-title mono" data-i18n="sec4_title">/ 后勤补给</h2>
-        <div class="supply-grid">
-            <!-- 吃喝 -->
-            <div class="supply-panel">
-                <div class="panel-header">
-                    <span data-i18n="sup1_title">🍜 饮食补给</span>
-                    <span class="c-yellow" data-i18n="sup1_tag">[ 必食 ]</span>
-                </div>
-                <ul class="supply-list">
-                    <li>
-                        <div class="supply-left">
-                            <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=150&q=80" class="thumb-img" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='ERR'">
-                            <div>
-                                <div class="supply-name" data-i18n="f1_name">澳洲牛奶公司</div>
-                                <div class="supply-desc" data-i18n="f1_desc">佐敦 | 极品炒蛋与炖奶</div>
-                            </div>
-                        </div>
-                        <div class="supply-price">HK$50</div>
-                    </li>
-                    <li>
-                        <div class="supply-left">
-                            <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=150&q=80" class="thumb-img" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='ERR'">
-                            <div>
-                                <div class="supply-name" data-i18n="f2_name">兰芳园</div>
-                                <div class="supply-desc" data-i18n="f2_desc">中环 | 丝袜奶茶鼻祖</div>
-                            </div>
-                        </div>
-                        <div class="supply-price">HK$40</div>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- 消费 -->
-            <div class="supply-panel">
-                <div class="panel-header">
-                    <span data-i18n="sup2_title">🛍️ 购物消费</span>
-                    <span class="c-pink" data-i18n="sup2_tag">[ 消费点 ]</span>
-                </div>
-                <ul class="supply-list">
-                    <li>
-                        <div class="supply-left">
-                            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=150&q=80" class="thumb-img" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='ERR'">
-                            <div>
-                                <div class="supply-name" data-i18n="s1_name">海港城 (Harbour City)</div>
-                                <div class="supply-desc" data-i18n="s1_desc">尖沙咀 | 全港最大购物中心</div>
-                            </div>
-                        </div>
-                        <div class="supply-price">HIGH</div>
-                    </li>
-                    <li>
-                        <div class="supply-left">
-                            <img src="https://images.unsplash.com/photo-1567449303078-57ad995bd17a?auto=format&fit=crop&w=150&q=80" class="thumb-img" onerror="this.classList.add('img-fallback'); this.removeAttribute('src'); this.alt='ERR'">
-                            <div>
-                                <div class="supply-name" data-i18n="s2_name">波鞋街</div>
-                                <div class="supply-desc" data-i18n="s2_desc">旺角 | 运动鞋与潮牌集散地</div>
-                            </div>
-                        </div>
-                        <div class="supply-price">MID</div>
-                    </li>
-                </ul>
-            </div>
+        <div id="cameraBox" hidden style="margin-top:14px">
+          <video id="video" autoplay playsinline muted></video>
         </div>
+        <img id="photoPreview" class="photo-preview" hidden alt="拍照预览" style="margin-top:14px" />
+        <div id="photoMsg" class="msg"></div>
+      </div>
+
+      <div class="card" style="grid-column: 1 / -1">
+        <h2><span class="h2-icon">🕐</span>我的签到历史 <span id="myHistoryCount" class="badge">0</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>时间</th><th>类型</th><th>口令</th><th>照片</th></tr></thead>
+            <tbody id="myHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
+  </section>
+</main>
 
-    <script>
-        // ================= 三语翻译字典 =================
-        const i18n = {
-            'zh-cn': {
-                nav1: "01. 初始协议", nav2: "02. 区域探索", nav3: "03. 战术路线", nav4: "04. 后勤补给",
-                title_sub: "东方之珠协议", term1: "> 正在接入维多利亚港数据节点...", term2: "> 环境参数：高密度城市、极度繁华、赛博朋克发源地。", term3: "> 作战目标：完成一次完美的吃、喝、住、行、购深度体验。",
-                sec2_title: "/ 区域探索", 
-                d1_name: "中西区 (Central)", d1_desc: "金融核心与历史交织。中环的摩天大楼与上环的百年老街在这里碰撞。", d1_tag1: "金融中心", d1_tag2: "兰桂坊",
-                d2_name: "油尖旺区 (Yau Tsim Mong)", d2_desc: "全港人口密度最高的区域。霓虹灯牌、街头小吃、庙街夜市的代名词。", d2_tag1: "赛博霓虹", d2_tag2: "尖沙咀",
-                d3_name: "大屿山 (Lantau Island)", d3_desc: "迪士尼乐园与天坛大佛的所在地，香港最大的岛屿，海景无敌。", d3_tag1: "大佛", d3_tag2: "昂坪360",
-                d4_name: "湾仔区 (Wan Chai)", d4_desc: "新旧并存。既有会展中心，也有充满年代感的蓝屋与太原街玩具街。", d4_tag1: "历史建筑", d4_tag2: "铜锣湾",
-                d5_name: "沙田区 (Sha Tin)", d5_desc: "远离城市喧嚣。拥有著名的沙田马场与新城市广场，感受赛马文化。", d5_tag1: "赛马文化", d5_tag2: "车公庙",
-                d6_name: "深水埗区 (Sham Shui Po)", d6_desc: "老香港的缩影。平民美食天堂，也是电子零件和布艺的淘宝圣地。", d6_tag1: "市井烟火", d6_tag2: "鸭寮街",
-                sec3_title: "/ 战术路线",
-                r1_title: "经典港岛复古线 (CityWalk)", r1_desc: "体验最纯正的香港风情。从百年交通工具“叮叮车”开始，穿梭在摩天大楼与老街之间。", r1_s1: "中环街市", r1_s2: "半山扶梯", r1_s3: "大馆", r1_s4: "坚尼地城",
-                r2_title: "赛博九龙夜视线 (Cyberpunk)", r2_desc: "顺着弥敦道一路向北，感受极高密度带来的视觉压迫感与霓虹灯光的迷幻。", r2_s1: "尖沙咀海滨", r2_s2: "重庆大厦", r2_s3: "庙街夜市", r2_s4: "旺角霓虹招牌",
-                r3_title: "离岛自然探索线 (Nature)", r3_desc: "逃离钢铁森林。乘坐昂坪360水晶缆车，俯瞰港珠澳大桥与天坛大佛。", r3_s1: "东涌站", r3_s2: "昂坪市集", r3_s3: "大澳渔村",
-                r4_title: "味蕾深度寻味线 (Foodie)", r4_desc: "从早茶吃到宵夜。深入老街区，品尝最地道的米其林推荐与街头小吃。", r4_s1: "佐敦", r4_s2: "深水埗", r4_s3: "中环",
-                r5_title: "艺术与博物馆巡礼 (Art)", r5_desc: "感受香港的文艺一面。参观世界级视觉文化博物馆M+与故宫文化博物馆。", r5_s1: "西九文化区", r5_s2: "M+", r5_s3: "香港故宫",
-                sec4_title: "/ 后勤补给", sup1_title: "🍜 饮食补给", sup1_tag: "[ 必食 ]", sup2_title: "🛍️ 购物消费", sup2_tag: "[ 消费点 ]",
-                f1_name: "澳洲牛奶公司", f1_desc: "佐敦 | 极品炒蛋与炖奶", f2_name: "兰芳园", f2_desc: "中环 | 丝袜奶茶鼻祖", s1_name: "海港城 (Harbour City)", s1_desc: "尖沙咀 | 全港最大购物中心", s2_name: "波鞋街", s2_desc: "旺角 | 运动鞋与潮牌集散地"
-            },
-            'zh-hk': {
-                nav1: "01. 初始協議", nav2: "02. 區域探索", nav3: "03. 戰術路線", nav4: "04. 後勤補給",
-                title_sub: "東方之珠協議", term1: "> 正在接入維多利亞港數據節點...", term2: "> 環境參數：高密度城市、極度繁華、賽博朋克發源地。", term3: "> 作戰目標：完成一次完美的食、買、住、行深度體驗。",
-                sec2_title: "/ 區域探索", 
-                d1_name: "中西區 (Central)", d1_desc: "金融核心與歷史交織。中環的摩天大樓與上環的百年老街在這裡碰撞。", d1_tag1: "金融中心", d1_tag2: "蘭桂坊",
-                d2_name: "油尖旺區 (Yau Tsim Mong)", d2_desc: "全港人口密度最高的區域。霓虹燈牌、街頭小食、廟街夜市的代名詞。", d2_tag1: "賽博霓虹", d2_tag2: "尖沙咀",
-                d3_name: "大嶼山 (Lantau Island)", d3_desc: "迪士尼樂園與天壇大佛的所在地，香港最大的島嶼，海景無敵。", d3_tag1: "大佛", d3_tag2: "昂坪360",
-                d4_name: "灣仔區 (Wan Chai)", d4_desc: "新舊並存。既有會展中心，也有充滿年代感的藍屋與太原街玩具街。", d4_tag1: "歷史建築", d4_tag2: "銅鑼灣",
-                d5_name: "沙田區 (Sha Tin)", d5_desc: "遠離城市喧囂。擁有著名的沙田馬場與新城市廣場，感受賽馬文化。", d5_tag1: "賽馬文化", d5_tag2: "車公廟",
-                d6_name: "深水埗區 (Sham Shui Po)", d6_desc: "老香港的縮影。平民美食天堂，也是電子零件和布藝的淘寶聖地。", d6_tag1: "市井煙火", d6_tag2: "鴨寮街",
-                sec3_title: "/ 戰術路線",
-                r1_title: "經典港島復古線 (CityWalk)", r1_desc: "體驗最純正的香港風情。從百年交通工具「叮叮車」開始，穿梭在摩天大樓與老街之間。", r1_s1: "中環街市", r1_s2: "半山扶梯", r1_s3: "大館", r1_s4: "堅尼地城",
-                r2_title: "賽博九龍夜視線 (Cyberpunk)", r2_desc: "順著彌敦道一路向北，感受極高密度帶來的視覺壓迫感與霓虹燈光的迷幻。", r2_s1: "尖沙咀海濱", r2_s2: "重慶大廈", r2_s3: "廟街夜市", r2_s4: "旺角霓虹招牌",
-                r3_title: "離島自然探索線 (Nature)", r3_desc: "逃離鋼鐵森林。乘坐昂坪360水晶纜車，俯瞰港珠澳大橋與天壇大佛。", r3_s1: "東涌站", r3_s2: "昂坪市集", r3_s3: "大澳漁村",
-                r4_title: "味蕾深度尋味線 (Foodie)", r4_desc: "由早茶食到宵夜。深入老街區，品嚐最地道的米芝蓮推薦與街頭小食。", r4_s1: "佐敦", r4_s2: "深水埗", r4_s3: "中環",
-                r5_title: "藝術與博物館巡禮 (Art)", r5_desc: "感受香港的文藝一面。參觀世界級視覺文化博物館M+與故宮文化博物館。", r5_s1: "西九文化區", r5_s2: "M+", r5_s3: "香港故宮",
-                sec4_title: "/ 後勤補給", sup1_title: "🍜 飲食補給", sup1_tag: "[ 必食 ]", sup2_title: "🛍️ 購物消費", sup2_tag: "[ 消費點 ]",
-                f1_name: "澳洲牛奶公司", f1_desc: "佐敦 | 極品炒蛋與燉奶", f2_name: "蘭芳園", f2_desc: "中環 | 絲襪奶茶始祖", s1_name: "海港城 (Harbour City)", s1_desc: "尖沙咀 | 全港最大購物中心", s2_name: "波鞋街", s2_desc: "旺角 | 運動鞋與潮牌集散地"
-            },
-            'en': {
-                nav1: "01. PROTOCOL", nav2: "02. DISTRICTS", nav3: "03. ROUTES", nav4: "04. LOGISTICS",
-                title_sub: "PEARL OF THE ORIENT", term1: "> Connecting to Victoria Harbour data node...", term2: "> Environment: High-density, Cyberpunk origin.", term3: "> Objective: Complete a perfect Eat, Drink, Stay, Travel & Shop experience.",
-                sec2_title: "/ DISTRICTS_EXPLORATION", 
-                d1_name: "Central & Western", d1_desc: "Financial core meets history. Skyscrapers collide with century-old streets.", d1_tag1: "Finance", d1_tag2: "Lan Kwai Fong",
-                d2_name: "Yau Tsim Mong", d2_desc: "Highest density in HK. Neon signs, street food, and Temple Street Night Market.", d2_tag1: "Cyberpunk", d2_tag2: "Tsim Sha Tsui",
-                d3_name: "Lantau Island", d3_desc: "Home to Disneyland and Big Buddha. Largest island with stunning sea views.", d3_tag1: "Big Buddha", d3_tag2: "Ngong Ping 360",
-                d4_name: "Wan Chai", d4_desc: "Old meets new. Convention Centre, historic Blue House, and toy streets.", d4_tag1: "Heritage", d4_tag2: "Causeway Bay",
-                d5_name: "Sha Tin", d5_desc: "Escape the city buzz. Famous Sha Tin Racecourse and New Town Plaza.", d5_tag1: "Horse Racing", d5_tag2: "Che Kung Temple",
-                d6_name: "Sham Shui Po", d6_desc: "Epitome of old HK. Street food paradise and electronics/fabric shopping haven.", d6_tag1: "Local Vibe", d6_tag2: "Apliu Street",
-                sec3_title: "/ TACTICAL_ROUTES",
-                r1_title: "Classic Island Walk", r1_desc: "Experience authentic HK. Ride the historic Ding Ding Tram through old streets.", r1_s1: "Central Market", r1_s2: "Mid-Levels Escalator", r1_s3: "Tai Kwun", r1_s4: "Kennedy Town",
-                r2_title: "Cyberpunk Kowloon Night", r2_desc: "Head north along Nathan Road. Feel the visual oppression and neon illusions.", r2_s1: "TST Promenade", r2_s2: "Chungking Mansions", r2_s3: "Temple St", r2_s4: "Mong Kok Neon",
-                r3_title: "Lantau Nature Escape", r3_desc: "Escape the steel forest. Cable car ride overlooking the bridge and Big Buddha.", r3_s1: "Tung Chung", r3_s2: "Ngong Ping Village", r3_s3: "Tai O Fishing Village",
-                r4_title: "Foodie Deep Dive", r4_desc: "From morning tea to midnight snacks. Authentic Michelin and street food.", r4_s1: "Jordan", r4_s2: "Sham Shui Po", r4_s3: "Central",
-                r5_title: "Art & Museum Tour", r5_desc: "Discover the artistic side. Visit M+ and Hong Kong Palace Museum.", r5_s1: "West Kowloon", r5_s2: "M+", r5_s3: "HK Palace Museum",
-                sec4_title: "/ LOGISTICS_SUPPORT", sup1_title: "🍜 FOOD & DRINK", sup1_tag: "[ MUST EAT ]", sup2_title: "🛍️ SHOPPING", sup2_tag: "[ SHOP ]",
-                f1_name: "Australia Dairy Co.", f1_desc: "Jordan | Best scrambled eggs", f2_name: "Lan Fong Yuen", f2_desc: "Central | Original Milk Tea", s1_name: "Harbour City", s1_desc: "TST | Largest Mall in HK", s2_name: "Sneaker Street", s2_desc: "Mong Kok | Sneakers & Streetwear"
-            }
-        };
+<div id="toast" class="toast"></div>
 
-        let currentLang = 'zh-cn';
-        const langBtn = document.getElementById('langBtn');
+<script>
+/* ==================== 基础工具 ==================== */
+const KEYS = {
+  students: 'sc_students_v1',
+  session: 'sc_session_v1',
+  records: 'sc_records_v1',
+  rollcalls: 'sc_rollcalls_v1',
+  picked: 'sc_picked_v1'
+};
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-        function toggleLanguage() {
-            // 三种语言循环切换
-            if (currentLang === 'zh-cn') {
-                currentLang = 'zh-hk';
-                langBtn.innerText = 'LANG: ZH-HK';
-            } else if (currentLang === 'zh-hk') {
-                currentLang = 'en';
-                langBtn.innerText = 'LANG: EN';
-            } else {
-                currentLang = 'zh-cn';
-                langBtn.innerText = 'LANG: ZH-CN';
-            }
-            
-            // 遍历替换文字
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (i18n[currentLang][key]) {
-                    el.innerText = i18n[currentLang][key];
-                }
-            });
-        }
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    toast('本地存储空间不足，请导出备份后清理部分照片记录', 'err');
+    return false;
+  }
+}
 
-        // ================= 页面切换与交互 =================
-        function switchPage(pageId) {
-            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
-            
-            const pages = ['home', 'districts', 'routes', 'supply'];
-            const index = pages.indexOf(pageId);
-            if (index !== -1) {
-                document.querySelectorAll('.nav-item')[index].classList.add('active');
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+const getStudents = () => load(KEYS.students, []);
+const setStudents = v => save(KEYS.students, v);
+const getSession = () => load(KEYS.session, null);
+const setSession = v => save(KEYS.session, v);
+const getRecords = () => load(KEYS.records, []);
+const setRecords = v => save(KEYS.records, v);
+const getRollcalls = () => load(KEYS.rollcalls, []);
+const setRollcalls = v => save(KEYS.rollcalls, v);
+const getPicked = () => load(KEYS.picked, []);
+const setPicked = v => save(KEYS.picked, v);
 
-        // ================= 鼠标移动 3D 视差背景 =================
-        const bgGrid = document.getElementById('bgGrid');
-        document.addEventListener('mousemove', (e) => {
-            const x = (e.clientX / window.innerWidth - 0.5) * 20;
-            const y = (e.clientY / window.innerHeight - 0.5) * 20;
-            bgGrid.style.transform = `translate(${x}px, ${y}px)`;
-        });
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+function showMsg(el, text, type = '') {
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'msg' + (type ? ' ' + type : '');
+}
+let toastTimer;
+function toast(text, type = '') {
+  const el = $('#toast');
+  el.textContent = text;
+  el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 2200);
+}
+function isToday(iso) {
+  const d = new Date(iso), n = new Date();
+  return d.getFullYear() === n.getFullYear()
+      && d.getMonth() === n.getMonth()
+      && d.getDate() === n.getDate();
+}
+function genCode() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
+function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function toCsv(headers, rows) {
+  const escape = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  return '\uFEFF' + [headers, ...rows].map(r => r.map(escape).join(',')).join('\n');
+}
 
-        // ================= 图片浏览 Lightbox =================
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImg = document.getElementById('lightbox-img');
+/* ==================== 视图切换 ==================== */
+$$('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('nav button').forEach(b => b.classList.toggle('active', b === btn));
+    const view = btn.dataset.view;
+    $('#teacherView').hidden = view !== 'teacher';
+    $('#studentView').hidden = view !== 'student';
+    renderAll();
+  });
+});
 
-        function openLightbox(imgSrc) {
-            if(!imgSrc) return;
-            lightboxImg.src = imgSrc;
-            lightbox.classList.add('active');
-        }
+/* ==================== 老师端：名单 ==================== */
+function addStudent(name) {
+  name = name.trim();
+  if (!name) return false;
+  const students = getStudents();
+  if (students.includes(name)) { toast('该学生已在名单中', 'warn'); return false; }
+  students.push(name);
+  if (!setStudents(students)) return false;
+  renderAll();
+  return true;
+}
 
-        function closeLightbox() {
-            lightbox.classList.remove('active');
-            setTimeout(() => { lightboxImg.src = ''; }, 300);
-        }
-    </script>
+$('#addStudentBtn').addEventListener('click', () => {
+  const input = $('#studentName');
+  if (addStudent(input.value)) { input.value = ''; toast('已添加', 'ok'); }
+});
+$('#studentName').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (addStudent($('#studentName').value)) $('#studentName').value = '';
+  }
+});
+
+$('#importBtn').addEventListener('click', () => {
+  const text = $('#importText').value.trim();
+  if (!text) return;
+  const names = text.split(/[\n,，、;；\t]+/).map(s => s.trim()).filter(Boolean);
+  const students = getStudents();
+  let added = 0;
+  names.forEach(n => { if (!students.includes(n)) { students.push(n); added++; } });
+  if (setStudents(students)) {
+    $('#importText').value = '';
+    renderAll();
+    toast(`导入完成，新增 ${added} 人`, 'ok');
+  }
+});
+
+$('#exportStudentsBtn').addEventListener('click', () => {
+  const students = getStudents();
+  if (!students.length) { toast('名单为空', 'err'); return; }
+  downloadFile('学生名单.csv', toCsv(['姓名'], students.map(n => [n])), 'text/csv;charset=utf-8');
+});
+
+$('#clearStudentsBtn').addEventListener('click', () => {
+  if (!getStudents().length) return;
+  if (!confirm('确定清空学生名单吗？签到记录不会被删除。')) return;
+  setStudents([]);
+  setPicked([]);
+  renderAll();
+  toast('名单已清空', 'ok');
+});
+
+$('#studentChips').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-name]');
+  if (!btn) return;
+  const name = btn.dataset.name;
+  setStudents(getStudents().filter(n => n !== name));
+  setPicked(getPicked().filter(n => n !== name));
+  renderAll();
+});
+
+/* ==================== 老师端：口令签到 ==================== */
+$('#publishBtn').addEventListener('click', () => {
+  const duration = 60;
+  setSession({
+    id: 'S' + Date.now() + Math.random().toString(16).slice(2, 6),
+    code: genCode(),
+    createdAt: Date.now(),
+    expiresAt: Date.now() + duration * 1000,
+    duration
+  });
+  renderAll();
+  toast('签到已发布，口令有效期 60 秒', 'ok');
+});
+
+$('#endSessionBtn').addEventListener('click', () => {
+  const s = getSession();
+  if (!s) return;
+  setSession({ ...s, expiresAt: Date.now() });
+  renderAll();
+  toast('签到已提前结束', 'ok');
+});
+
+$('#copyCodeBtn').addEventListener('click', async () => {
+  const s = getSession();
+  if (!s) return;
+  try {
+    await navigator.clipboard.writeText(s.code);
+    toast('口令已复制', 'ok');
+  } catch {
+    toast('复制失败，请手动选择复制', 'err');
+  }
+});
+
+/* ==================== 老师端：随机点名 ==================== */
+let pickInterval = null;
+$('#pickBtn').addEventListener('click', () => {
+  const students = getStudents();
+  if (!students.length) { toast('请先添加学生名单', 'err'); return; }
+
+  const fair = $('#fairMode').checked;
+  let candidates = students;
+  if (fair) {
+    const picked = getPicked();
+    candidates = students.filter(n => !picked.includes(n));
+    if (!candidates.length) {
+      setPicked([]);
+      candidates = students;
+      toast('本轮已全部点过，自动开启新一轮', 'warn');
+    }
+  }
+
+  const result = $('#pickResult');
+  clearInterval(pickInterval);
+  let ticks = 0;
+  pickInterval = setInterval(() => {
+    result.textContent = candidates[Math.floor(Math.random() * candidates.length)];
+    ticks++;
+    if (ticks >= 22) {
+      clearInterval(pickInterval);
+      const winner = candidates[Math.floor(Math.random() * candidates.length)];
+      result.textContent = '🎯 ' + winner;
+
+      if (fair) setPicked([...getPicked(), winner]);
+
+      const rollcalls = getRollcalls();
+      rollcalls.push({
+        id: Date.now() + '-' + Math.random().toString(16).slice(2),
+        name: winner,
+        time: new Date().toISOString(),
+        status: '出勤'
+      });
+      setRollcalls(rollcalls);
+      renderAll();
+      updatePickHint();
+    }
+  }, 70);
+});
+
+function updatePickHint() {
+  const students = getStudents();
+  const picked = getPicked();
+  const left = students.filter(n => !picked.includes(n)).length;
+  $('#pickHint').textContent = students.length
+    ? `本轮剩余可点 ${left} / ${students.length} 人`
+    : '';
+}
+
+/* ==================== 老师端：签到记录 ==================== */
+$('#recordFilterType').addEventListener('change', renderRecords);
+$('#recordSearch').addEventListener('input', renderRecords);
+
+$('#exportRecordsBtn').addEventListener('click', () => {
+  const records = getFilteredRecords();
+  if (!records.length) { toast('暂无记录可导出', 'err'); return; }
+  const rows = records.map(r => [
+    r.name, r.type, new Date(r.time).toLocaleString('zh-CN'), r.sessionCode || ''
+  ]);
+  downloadFile('签到记录.csv', toCsv(['姓名', '类型', '时间', '口令'], rows), 'text/csv;charset=utf-8');
+});
+
+$('#clearRecordsBtn').addEventListener('click', () => {
+  if (!getRecords().length) return;
+  if (!confirm('确定清空所有签到记录吗？建议先导出备份。')) return;
+  setRecords([]);
+  renderAll();
+  toast('签到记录已清空', 'ok');
+});
+
+function getFilteredRecords() {
+  const type = $('#recordFilterType').value;
+  const kw = $('#recordSearch').value.trim().toLowerCase();
+  return getRecords()
+    .filter(r => (type === 'all' || r.type === type))
+    .filter(r => (!kw || r.name.toLowerCase().includes(kw)))
+    .sort((a, b) => b.time.localeCompare(a.time));
+}
+
+/* ==================== 老师端：点名记录 ==================== */
+$('#rollcallsBody').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-status]');
+  if (!btn) return;
+  const id = btn.closest('tr').dataset.id;
+  const status = btn.dataset.status;
+  const rollcalls = getRollcalls();
+  const item = rollcalls.find(r => r.id === id);
+  if (item) {
+    item.status = status;
+    setRollcalls(rollcalls);
+    renderRollcalls();
+    toast(`已标记为「${status}」`, 'ok');
+  }
+});
+
+$('#exportRollcallsBtn').addEventListener('click', () => {
+  const rollcalls = getRollcalls().slice().sort((a, b) => a.time.localeCompare(b.time));
+  if (!rollcalls.length) { toast('暂无点名记录', 'err'); return; }
+  const rows = rollcalls.map(r => [r.name, new Date(r.time).toLocaleString('zh-CN'), r.status]);
+  downloadFile('点名记录.csv', toCsv(['姓名', '时间', '状态'], rows), 'text/csv;charset=utf-8');
+});
+
+$('#clearRollcallsBtn').addEventListener('click', () => {
+  if (!getRollcalls().length) return;
+  if (!confirm('确定清空所有点名记录吗？')) return;
+  setRollcalls([]);
+  setPicked([]);
+  renderAll();
+  toast('点名记录已清空', 'ok');
+});
+
+/* ==================== 老师端：数据备份 ==================== */
+$('#exportBackupBtn').addEventListener('click', () => {
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    students: getStudents(),
+    session: getSession(),
+    records: getRecords(),
+    rollcalls: getRollcalls(),
+    picked: getPicked()
+  };
+  downloadFile('智慧课堂备份.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+  showMsg($('#backupMsg'), '备份已导出', 'ok');
+});
+
+$('#importBackupInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data.students)) throw new Error('文件格式不正确');
+      if (!confirm('导入将覆盖当前所有数据，确定继续？')) return;
+      setStudents(data.students || []);
+      setSession(data.session || null);
+      setRecords(Array.isArray(data.records) ? data.records : []);
+      setRollcalls(Array.isArray(data.rollcalls) ? data.rollcalls : []);
+      setPicked(Array.isArray(data.picked) ? data.picked : []);
+      renderAll();
+      showMsg($('#backupMsg'), '导入成功', 'ok');
+    } catch (err) {
+      showMsg($('#backupMsg'), '导入失败：' + err.message, 'err');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+/* ==================== 学生端：身份与签到 ==================== */
+function getStudentName() { return $('#studentSelect').value; }
+
+function doCheckin(name, code, photo = null) {
+  const s = getSession();
+  if (!s) return { ok: false, msg: '老师还没有发布签到' };
+  if (Date.now() > s.expiresAt) return { ok: false, msg: '本次签到已结束' };
+  if (photo === null && code !== s.code) return { ok: false, msg: '口令错误，请核对后重试' };
+
+  const records = getRecords();
+  if (records.some(r => r.name === name && r.sessionId === s.id)) {
+    return { ok: false, msg: '你在本次签到中已经签过了' };
+  }
+  records.push({
+    id: Date.now() + '-' + Math.random().toString(16).slice(2),
+    name,
+    type: photo ? '拍照' : '口令',
+    time: new Date().toISOString(),
+    sessionId: s.id,
+    sessionCode: s.code,
+    photo
+  });
+  if (!setRecords(records)) return { ok: false, msg: '保存失败，请清理存储后重试' };
+  return { ok: true, msg: '签到成功！' };
+}
+
+$('#checkinBtn').addEventListener('click', () => {
+  const name = getStudentName();
+  const code = $('#checkinCode').value.trim();
+  const msg = $('#checkinMsg');
+  if (!name) { showMsg(msg, '请先选择学生', 'err'); return; }
+  if (!code) { showMsg(msg, '请输入口令', 'err'); return; }
+  const result = doCheckin(name, code);
+  showMsg(msg, result.msg, result.ok ? 'ok' : 'err');
+  if (result.ok) { $('#checkinCode').value = ''; renderAll(); }
+});
+$('#checkinCode').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('#checkinBtn').click(); }
+});
+
+/* ==================== 学生端：拍照签到 ==================== */
+let stream = null;
+let lastPhoto = null;
+
+async function openCamera() {
+  const msg = $('#photoMsg');
+  if (stream) { showMsg(msg, '摄像头已打开', 'warn'); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 } },
+      audio: false
+    });
+    const video = $('#video');
+    video.srcObject = stream;
+    $('#cameraBox').hidden = false;
+    await video.play();
+    showMsg(msg, '摄像头已打开，点击“拍照”', 'ok');
+  } catch (e) {
+    showMsg(msg, '无法打开摄像头：' + e.message, 'err');
+  }
+}
+function closeCamera() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('#video').srcObject = null;
+  $('#cameraBox').hidden = true;
+}
+function capture() {
+  const video = $('#video');
+  if (!video.videoWidth) { showMsg($('#photoMsg'), '请先打开摄像头', 'err'); return; }
+  const maxW = 320;
+  const scale = Math.min(1, maxW / video.videoWidth);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(video.videoWidth * scale);
+  canvas.height = Math.round(video.videoHeight * scale);
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  lastPhoto = canvas.toDataURL('image/jpeg', 0.55);
+  const preview = $('#photoPreview');
+  preview.src = lastPhoto;
+  preview.hidden = false;
+  closeCamera();
+  $('#submitPhotoBtn').disabled = false;
+  showMsg($('#photoMsg'), '已拍照，确认无误后提交签到', 'ok');
+}
+function submitPhoto() {
+  const name = getStudentName();
+  const msg = $('#photoMsg');
+  if (!name) { showMsg(msg, '请先选择学生', 'err'); return; }
+  if (!lastPhoto) { showMsg(msg, '请先拍照', 'err'); return; }
+  const result = doCheckin(name, '', lastPhoto);
+  showMsg(msg, result.msg, result.ok ? 'ok' : 'err');
+  if (result.ok) {
+    lastPhoto = null;
+    $('#photoPreview').hidden = true;
+    $('#submitPhotoBtn').disabled = true;
+    renderAll();
+  }
+}
+$('#openCameraBtn').addEventListener('click', openCamera);
+$('#closeCameraBtn').addEventListener('click', closeCamera);
+$('#captureBtn').addEventListener('click', capture);
+$('#submitPhotoBtn').addEventListener('click', submitPhoto);
+
+/* ==================== 渲染：老师端 ==================== */
+function renderStats() {
+  const students = getStudents();
+  const records = getRecords();
+  const s = getSession();
+  $('#statStudents').textContent = students.length;
+  $('#statToday').textContent = records.filter(r => isToday(r.time)).length;
+  if (!s) {
+    $('#statSession').textContent = '未开始';
+  } else if (Date.now() > s.expiresAt) {
+    $('#statSession').textContent = '已结束';
+  } else {
+    const count = records.filter(r => r.sessionId === s.id).length;
+    $('#statSession').textContent = count + ' 人';
+  }
+}
+
+function renderStudents() {
+  const students = getStudents();
+  $('#studentCount').textContent = students.length;
+  const chips = $('#studentChips');
+  chips.innerHTML = students.length
+    ? students.map(n =>
+        `<span class="chip">${escapeHtml(n)}<button data-name="${escapeHtml(n)}" title="删除">×</button></span>`
+      ).join('')
+    : '<span class="empty" style="width:100%">还没有学生，先添加或导入名单</span>';
+
+  const select = $('#studentSelect');
+  const current = select.value;
+  select.innerHTML = students.length
+    ? students.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
+    : '<option value="">名单为空，请老师先添加</option>';
+  if (current && students.includes(current)) select.value = current;
+}
+
+function renderSession() {
+  const s = getSession();
+  const codeEl = $('#codeDisplay');
+  const statusEl = $('#sessionStatus');
+  const publishBtn = $('#publishBtn');
+  const endBtn = $('#endSessionBtn');
+  const copyBtn = $('#copyCodeBtn');
+  const progress = $('#teacherProgress');
+  const statsEl = $('#sessionStats');
+
+  if (!s) {
+    codeEl.textContent = '------';
+    showMsg(statusEl, '尚未发布签到');
+    progress.style.width = '0%';
+    publishBtn.disabled = false;
+    endBtn.disabled = true;
+    copyBtn.disabled = true;
+    statsEl.textContent = '';
+    return;
+  }
+  const remain = Math.max(0, s.expiresAt - Date.now());
+  const remainSec = Math.ceil(remain / 1000);
+  const percent = Math.max(0, Math.min(100, (remain / (s.duration * 1000)) * 100));
+  codeEl.textContent = s.code;
+  progress.style.width = percent + '%';
+  progress.style.background = percent > 30
+    ? 'linear-gradient(90deg, #6366f1, #8b5cf6)'
+    : 'linear-gradient(90deg, #f59e0b, #ef4444)';
+
+  if (remainSec > 0) {
+    showMsg(statusEl, `签到进行中，剩余 ${remainSec} 秒`, 'ok');
+    publishBtn.disabled = true;
+    endBtn.disabled = false;
+    copyBtn.disabled = false;
+  } else {
+    showMsg(statusEl, '口令已过期，可重新发布', 'err');
+    publishBtn.disabled = false;
+    endBtn.disabled = true;
+    copyBtn.disabled = true;
+  }
+  const count = getRecords().filter(r => r.sessionId === s.id).length;
+  statsEl.textContent = `本次已签到 ${count} 人`;
+}
+
+function renderRecords() {
+  const records = getFilteredRecords();
+  const tbody = $('#recordsBody');
+  $('#recordCount').textContent = getRecords().length;
+  if (!records.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无签到记录</td></tr>';
+    return;
+  }
+  tbody.innerHTML = records.map(r => `
+    <tr>
+      <td>${escapeHtml(r.name)}</td>
+      <td>${escapeHtml(r.type)}</td>
+      <td>${new Date(r.time).toLocaleString('zh-CN')}</td>
+      <td>${r.sessionCode ? escapeHtml(r.sessionCode) : '-'}</td>
+      <td>${r.photo
+        ? `<a href="${r.photo}" target="_blank" rel="noopener"><img class="thumb" src="${r.photo}" alt="签到照片"></a>`
+        : '-'}</td>
+    </tr>
+  `).join('');
+}
+
+const ROLLCALL_STATUS = ['出勤', '迟到', '缺席', '请假'];
+function renderRollcalls() {
+  const rollcalls = getRollcalls().slice().sort((a, b) => b.time.localeCompare(a.time));
+  const tbody = $('#rollcallsBody');
+  $('#rollcallCount').textContent = rollcalls.length;
+  if (!rollcalls.length) {
+    tbody.innerHTML = '<tr><td colspan="3" class="empty">暂无点名记录</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rollcalls.map(r => `
+    <tr data-id="${escapeHtml(r.id)}">
+      <td>${escapeHtml(r.name)}</td>
+      <td>${new Date(r.time).toLocaleString('zh-CN')}</td>
+      <td>
+        <div class="status-btns">
+          ${ROLLCALL_STATUS.map(s =>
+            `<button class="status-btn ${r.status === s ? 'active' : ''}" data-status="${s}">${s}</button>`
+          ).join('')}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ==================== 渲染：学生端 ==================== */
+function renderStudentSession() {
+  const s = getSession();
+  const statusEl = $('#studentSessionStatus');
+  const progress = $('#studentProgress');
+  if (!s) {
+    showMsg(statusEl, '老师尚未发布签到');
+    progress.style.width = '0%';
+    return;
+  }
+  const remain = Math.max(0, s.expiresAt - Date.now());
+  const remainSec = Math.ceil(remain / 1000);
+  const percent = Math.max(0, Math.min(100, (remain / (s.duration * 1000)) * 100));
+  progress.style.width = percent + '%';
+  progress.style.background = percent > 30
+    ? 'linear-gradient(90deg, #6366f1, #8b5cf6)'
+    : 'linear-gradient(90deg, #f59e0b, #ef4444)';
+  if (remainSec > 0) showMsg(statusEl, `签到进行中，剩余 ${remainSec} 秒`, 'ok');
+  else showMsg(statusEl, '当前没有进行中的签到', '');
+}
+
+function renderStudentCheckinState() {
+  const el = $('#studentCheckinState');
+  const name = getStudentName();
+  const s = getSession();
+  if (!name || !s) { showMsg(el, ''); return; }
+  const done = getRecords().some(r => r.name === name && r.sessionId === s.id);
+  if (done) showMsg(el, '✓ 你已完成本次签到', 'ok');
+  else if (Date.now() > s.expiresAt) showMsg(el, '本次签到已结束，你未签到', 'err');
+  else showMsg(el, '你尚未签到', '');
+}
+
+function renderMyHistory() {
+  const name = getStudentName();
+  const tbody = $('#myHistoryBody');
+  const records = getRecords()
+    .filter(r => r.name === name)
+    .sort((a, b) => b.time.localeCompare(a.time));
+  $('#myHistoryCount').textContent = records.length;
+  if (!name) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">请先选择学生</td></tr>';
+    return;
+  }
+  if (!records.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">还没有签到记录</td></tr>';
+    return;
+  }
+  tbody.innerHTML = records.map(r => `
+    <tr>
+      <td>${new Date(r.time).toLocaleString('zh-CN')}</td>
+      <td>${escapeHtml(r.type)}</td>
+      <td>${r.sessionCode ? escapeHtml(r.sessionCode) : '-'}</td>
+      <td>${r.photo
+        ? `<a href="${r.photo}" target="_blank" rel="noopener"><img class="thumb" src="${r.photo}" alt="照片"></a>`
+        : '-'}</td>
+    </tr>
+  `).join('');
+}
+
+$('#studentSelect').addEventListener('change', () => {
+  renderStudentCheckinState();
+  renderMyHistory();
+});
+
+/* ==================== 统一渲染 ==================== */
+function renderAll() {
+  renderStats();
+  renderStudents();
+  renderSession();
+  renderRecords();
+  renderRollcalls();
+  updatePickHint();
+  renderStudentSession();
+  renderStudentCheckinState();
+  renderMyHistory();
+}
+
+/* ==================== 跨标签页同步 ==================== */
+window.addEventListener('storage', e => {
+  if (e.key && e.key.startsWith('sc_')) renderAll();
+});
+
+/* ==================== 定时刷新 ==================== */
+setInterval(() => {
+  renderStats();
+  renderSession();
+  renderStudentSession();
+  renderStudentCheckinState();
+}, 500);
+
+/* ==================== 启动 ==================== */
+renderAll();
+</script>
 </body>
 </html>
