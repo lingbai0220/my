@@ -1,0 +1,13 @@
+{
+  "name": "yixuan-smart-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "衣选优品智能客服：单页对话界面 + 本地知识库 + 可选大模型代理",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "mock": "node server/mock-llm.js"
+  }
+}

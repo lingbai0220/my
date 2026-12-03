@@ -1,0 +1,36 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# 前端统一调用 /api/*，由函数处理
+[[redirects]]
+  from = "/api/chat"
+  to = "/.netlify/functions/chat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/chat"
+  status = 200
+  force = true
+
+# 不对外暴露后端源码与本地密钥文件
+[[redirects]]
+  from = "/server/*"
+  status = 404
+
+[[redirects]]
+  from = "/netlify/*"
+  status = 404
+
+[[redirects]]
+  from = "/.env"
+  status = 404
+
+[[redirects]]
+  from = "/.env.local"
+  status = 404
